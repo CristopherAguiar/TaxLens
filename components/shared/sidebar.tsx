@@ -11,6 +11,7 @@ import {
   Shield,
   ChevronRight,
   Zap,
+  Sparkles,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Badge } from "@/components/ui/badge";
@@ -43,6 +44,13 @@ const navItems = [
     description: "Perfil e preferências",
   },
 ];
+
+const upgradeItem = {
+  href: "/planos",
+  label: "Ver Planos",
+  icon: Sparkles,
+  description: "Desbloqueie funcionalidades",
+};
 
 export function Sidebar() {
   const pathname = usePathname();
@@ -140,6 +148,34 @@ export function Sidebar() {
           );
         })}
       </nav>
+
+      {/* Upgrade CTA */}
+      <div className="px-3 pb-2">
+        <Link
+          href={upgradeItem.href}
+          className={cn(
+            "flex items-center gap-3 rounded-xl px-3 py-3 transition-all duration-200 group",
+            "relative overflow-hidden"
+          )}
+          style={{
+            background: "linear-gradient(135deg, rgba(139,92,246,0.18), rgba(99,102,241,0.12))",
+            border: "1px solid rgba(139,92,246,0.3)",
+          }}
+        >
+          <div
+            className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-300"
+            style={{ background: "linear-gradient(135deg, rgba(139,92,246,0.28), rgba(99,102,241,0.20))" }}
+          />
+          <div className="relative flex items-center gap-3 w-full">
+            <Sparkles className="h-4 w-4 text-violet-400 shrink-0" />
+            <div className="flex-1 min-w-0">
+              <p className="text-xs font-semibold text-violet-300 truncate">Fazer Upgrade</p>
+              <p className="text-[10px] text-violet-500 truncate">Simule sem limites</p>
+            </div>
+            <ChevronRight className="h-3 w-3 text-violet-500 group-hover:translate-x-0.5 transition-transform" />
+          </div>
+        </Link>
+      </div>
 
       {/* Footer */}
       <div
