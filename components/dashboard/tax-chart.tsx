@@ -1,0 +1,153 @@
+"use client";
+
+import {
+  AreaChart,
+  Area,
+  XAxis,
+  YAxis,
+  CartesianGrid,
+  Tooltip,
+  Legend,
+  ResponsiveContainer,
+} from "recharts";
+import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "@/components/ui/card";
+
+const trendData = [
+  { month: "Jan/26", cbs: 0, ibs: 0, total: 27400 },
+  { month: "Fev/26", cbs: 0, ibs: 0, total: 28100 },
+  { month: "Mar/26", cbs: 900, ibs: 100, total: 28900 },
+  { month: "Abr/26", cbs: 900, ibs: 100, total: 29500 },
+  { month: "Mai/26", cbs: 900, ibs: 100, total: 30200 },
+  { month: "Jun/26", cbs: 900, ibs: 100, total: 31000 },
+];
+
+const CustomTooltip = ({
+  active,
+  payload,
+  label,
+}: {
+  active?: boolean;
+  payload?: Array<{ value: number; name: string; color: string }>;
+  label?: string;
+}) => {
+  if (!active || !payload?.length) return null;
+
+  return (
+    <div className="rounded-xl border border-slate-200 bg-white p-3 shadow-card-lg">
+      <p className="mb-2 text-xs font-semibold text-slate-700">{label}</p>
+      {payload.map((entry) => (
+        <div key={entry.name} className="flex items-center justify-between gap-4 text-xs">
+          <span className="flex items-center gap-1.5 text-slate-600">
+            <span
+              className="h-2 w-2 rounded-full"
+              style={{ backgroundColor: entry.color }}
+              aria-hidden="true"
+            />
+            {entry.name}
+          </span>
+          <span className="font-semibold tabular-nums text-slate-900">
+            {new Intl.NumberFormat("pt-BR", {
+              style: "currency",
+              currency: "BRL",
+              maximumFractionDigits: 0,
+            }).format(entry.value)}
+          </span>
+        </div>
+      ))}
+    </div>
+  );
+};
+
+export function TaxTrendChart() {
+  return (
+    <Card>
+      <CardHeader>
+        <CardTitle>Evolução da Carga Tributária</CardTitle>
+        <CardDescription>
+          Impacto projetado do CBS e IBS sobre suas operações (2026)
+        </CardDescription>
+      </CardHeader>
+      <CardContent>
+        <div role="img" aria-label="Gráfico de área mostrando evolução da carga tributária mensal de CBS, IBS e total">
+          <ResponsiveContainer width="100%" height={240}>
+            <AreaChart data={trendData} margin={{ top: 4, right: 4, left: -16, bottom: 0 }}>
+              <defs>
+                <linearGradient id="cbsGradient" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="5%" stopColor="#1d4ed8" stopOpacity={0.15} />
+                  <stop offset="95%" stopColor="#1d4ed8" stopOpacity={0} />
+                </linearGradient>
+                <linearGradient id="ibsGradient" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="5%" stopColor="#059669" stopOpacity={0.15} />
+                  <stop offset="95%" stopColor="#059669" stopOpacity={0} />
+                </linearGradient>
+                <linearGradient id="totalGradient" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="5%" stopColor="#0ea5e9" stopOpacity={0.2} />
+                  <stop offset="95%" stopColor="#0ea5e9" stopOpacity={0} />
+                </linearGradient>
+              </defs>
+              <CartesianGrid strokeDasharray="3 3" stroke="#f1f5f9" />
+              <XAxis
+                dataKey="month"
+                tick={{ fontSize: 11, fill: "#94a3b8" }}
+                axisLine={false}
+                tickLine={false}
+              />
+              <YAxis
+                tick={{ fontSize: 11, fill: "#94a3b8" }}
+                axisLine={false}
+                tickLine={false}
+                tickFormatter={(v) =>
+                  new Intl.NumberFormat("pt-BR", {
+                    notation: "compact",
+                    style: "currency",
+                    currency: "BRL",
+                    maximumFractionDigits: 0,
+                  }).format(v)
+                }
+              />
+              <Tooltip content={<CustomTooltip />} />
+              <Legend
+                wrapperStyle={{ fontSize: 11, paddingTop: 16 }}
+                iconType="circle"
+                iconSize={8}
+              />
+              <Area
+                type="monotone"
+                dataKey="total"
+                name="Total tributário"
+                stroke="#0ea5e9"
+                strokeWidth={2}
+                fill="url(#totalGradient)"
+                dot={false}
+                activeDot={{ r: 4 }}
+              />
+              <Area
+                type="monotone"
+                dataKey="cbs"
+                name="CBS"
+                stroke="#1d4ed8"
+                strokeWidth={1.5}
+                fill="url(#cbsGradient)"
+                dot={false}
+                activeDot={{ r: 3 }}
+              />
+              <Area
+                type="monotone"
+                dataKey="ibs"
+                name="IBS"
+                stroke="#059669"
+                strokeWidth={1.5}
+                fill="url(#ibsGradient)"
+                dot={false}
+                activeDot={{ r: 3 }}
+              />
+            </AreaChart>
+          </ResponsiveContainer>
+        </div>
+        <p className="sr-only">
+          Gráfico mostrando a evolução mensal da carga tributária em 2026, incluindo CBS, IBS e total.
+        </p>
+      </CardContent>
+    </Card>
+  );
+}

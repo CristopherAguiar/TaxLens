@@ -1,0 +1,279 @@
+import type { Metadata } from "next";
+import type { ReactNode } from "react";
+import Link from "next/link";
+import {
+  DollarSign,
+  Percent,
+  RefreshCw,
+  Calculator,
+  ArrowRight,
+  AlertTriangle,
+  TrendingDown,
+  Clock,
+} from "lucide-react";
+import { Header } from "@/components/shared/header";
+import { KPICard } from "@/components/dashboard/kpi-card";
+import { ReformTimeline } from "@/components/dashboard/reform-timeline";
+import { TaxTrendChart } from "@/components/dashboard/tax-chart";
+import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
+import { formatCurrency, formatDate, formatPercentage } from "@/lib/utils";
+import type { KPIMetric, SimulationSummary } from "@/lib/types";
+
+export const metadata: Metadata = {
+  title: "Painel Executivo",
+  description: "Visão macro da carga tributária, KPIs e cronograma da Reforma Tributária.",
+};
+
+// In production, these come from the database / API
+const kpis: { metric: KPIMetric; format: "currency" | "percentage"; colorScheme: "default" | "emerald" | "amber" | "blue"; icon: ReactNode }[] = [
+  {
+    metric: {
+      label: "Carga Tributária Estimada",
+      value: 284700,
+      formatted: "R$ 284.700",
+      variation: 12.4,
+      variationLabel: "vs. sistema atual",
+      trend: "up",
+      isPositiveWhenUp: false,
+    },
+    format: "currency",
+    colorScheme: "amber",
+    icon: <DollarSign className="h-5 w-5" />,
+  },
+  {
+    metric: {
+      label: "Alíquota Efetiva CBS/IBS",
+      value: 26.4,
+      formatted: "26,4%",
+      variation: -2.1,
+      variationLabel: "vs. mês anterior",
+      trend: "down",
+      isPositiveWhenUp: false,
+    },
+    format: "percentage",
+    colorScheme: "blue",
+    icon: <Percent className="h-5 w-5" />,
+  },
+  {
+    metric: {
+      label: "Créditos Recuperáveis",
+      value: 47320,
+      formatted: "R$ 47.320",
+      variation: 8.7,
+      variationLabel: "identificados este mês",
+      trend: "up",
+      isPositiveWhenUp: true,
+    },
+    format: "currency",
+    colorScheme: "emerald",
+    icon: <RefreshCw className="h-5 w-5" />,
+  },
+];
+
+const recentSimulations: SimulationSummary[] = [
+  {
+    id: "sim-001",
+    createdAt: "2026-03-27T10:32:00Z",
+    ncm: "2106.90.10",
+    description: "Preparações alimentícias diversas",
+    baseValue: 150000,
+    totalTax: 42300,
+    effectiveRate: 28.2,
+    state: "SP",
+    hasCriticalInsight: true,
+  },
+  {
+    id: "sim-002",
+    createdAt: "2026-03-26T15:14:00Z",
+    ncm: "7318.15.00",
+    description: "Parafusos e artigos semelhantes de ferro",
+    baseValue: 85000,
+    totalTax: 19040,
+    effectiveRate: 22.4,
+    state: "MG",
+    hasCriticalInsight: false,
+  },
+  {
+    id: "sim-003",
+    createdAt: "2026-03-25T09:05:00Z",
+    ncm: "8471.30.19",
+    description: "Computadores portáteis de peso ≤ 10kg",
+    baseValue: 320000,
+    totalTax: 74240,
+    effectiveRate: 23.2,
+    state: "RJ",
+    hasCriticalInsight: false,
+  },
+];
+
+export default function DashboardPage() {
+  return (
+    <div className="flex flex-col">
+      <Header
+        title="Painel Executivo"
+        subtitle="Reforma Tributária · CBS/IBS · Fase de Testes 2026"
+        actions={
+          <Link href="/simulacao">
+            <Button
+              variant="primary"
+              size="md"
+              leftIcon={<Calculator className="h-4 w-4" />}
+            >
+              Nova Simulação
+            </Button>
+          </Link>
+        }
+      />
+
+      <div className="flex flex-col gap-6 p-6">
+        {/* Reform phase alert — marketing: urgency trigger */}
+        <div className="flex items-start gap-3 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3.5">
+          <Clock className="mt-0.5 h-4 w-4 shrink-0 text-amber-600" aria-hidden="true" />
+          <div className="flex-1 min-w-0">
+            <p className="text-sm font-semibold text-amber-900">
+              Fase de Testes CBS/IBS iniciada em 2026
+            </p>
+            <p className="text-xs text-amber-700 mt-0.5">
+              2028 marca a entrada em vigor plena da CBS. Você tem{" "}
+              <strong>menos de 2 anos</strong> para adaptar precificação e sistemas. Simule agora.
+            </p>
+          </div>
+          <Button variant="secondary" size="sm" className="shrink-0">
+            <Link href="/simulacao">Simular</Link>
+          </Button>
+        </div>
+
+        {/* KPI Grid */}
+        <section aria-labelledby="kpi-heading">
+          <h2 id="kpi-heading" className="sr-only">Indicadores-chave de performance tributária</h2>
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
+            {kpis.map(({ metric, format, colorScheme, icon }) => (
+              <KPICard
+                key={metric.label}
+                metric={metric}
+                format={format}
+                colorScheme={colorScheme}
+                icon={icon}
+              />
+            ))}
+          </div>
+        </section>
+
+        {/* Charts + Timeline */}
+        <div className="grid grid-cols-1 gap-6 xl:grid-cols-5">
+          <div className="xl:col-span-3">
+            <TaxTrendChart />
+          </div>
+          <div className="xl:col-span-2">
+            <ReformTimeline />
+          </div>
+        </div>
+
+        {/* Recent Simulations Table */}
+        <Card>
+          <CardHeader>
+            <div className="flex items-center justify-between">
+              <div>
+                <CardTitle>Simulações Recentes</CardTitle>
+                <CardDescription>
+                  Histórico das últimas análises tributárias realizadas
+                </CardDescription>
+              </div>
+              <Button variant="ghost" size="sm" rightIcon={<ArrowRight className="h-3.5 w-3.5" />}>
+                Ver todas
+              </Button>
+            </div>
+          </CardHeader>
+          <CardContent className="pt-0">
+            <div className="overflow-x-auto -mx-6 px-6">
+              <table className="w-full text-sm" aria-label="Simulações tributárias recentes">
+                <thead>
+                  <tr className="border-b border-slate-100">
+                    <th scope="col" className="pb-3 text-left text-xs font-medium text-slate-500">
+                      NCM / Produto
+                    </th>
+                    <th scope="col" className="pb-3 text-right text-xs font-medium text-slate-500">
+                      Base de cálculo
+                    </th>
+                    <th scope="col" className="pb-3 text-right text-xs font-medium text-slate-500">
+                      Tributos apurados
+                    </th>
+                    <th scope="col" className="pb-3 text-right text-xs font-medium text-slate-500">
+                      Alíquota efetiva
+                    </th>
+                    <th scope="col" className="pb-3 text-left text-xs font-medium text-slate-500 pl-4">
+                      Status
+                    </th>
+                    <th scope="col" className="pb-3 text-right text-xs font-medium text-slate-500">
+                      Data
+                    </th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-slate-50">
+                  {recentSimulations.map((sim) => (
+                    <tr
+                      key={sim.id}
+                      className="group hover:bg-slate-50/60 transition-colors"
+                    >
+                      <td className="py-3.5 pr-4">
+                        <div>
+                          <p className="font-medium text-slate-900 font-mono text-xs">
+                            {sim.ncm}
+                          </p>
+                          <p className="text-xs text-slate-500 mt-0.5 truncate max-w-[200px]">
+                            {sim.description}
+                          </p>
+                        </div>
+                      </td>
+                      <td className="py-3.5 text-right tabular-nums text-slate-700">
+                        {formatCurrency(sim.baseValue)}
+                      </td>
+                      <td className="py-3.5 text-right tabular-nums font-medium text-slate-900">
+                        {formatCurrency(sim.totalTax)}
+                      </td>
+                      <td className="py-3.5 text-right tabular-nums">
+                        <span
+                          className={
+                            sim.effectiveRate > 26
+                              ? "text-amber-600 font-semibold"
+                              : "text-slate-700"
+                          }
+                        >
+                          {formatPercentage(sim.effectiveRate)}
+                        </span>
+                      </td>
+                      <td className="py-3.5 pl-4">
+                        {sim.hasCriticalInsight ? (
+                          <Badge variant="warning" dot>
+                            <AlertTriangle className="h-3 w-3 mr-0.5" aria-hidden="true" />
+                            Alerta
+                          </Badge>
+                        ) : (
+                          <Badge variant="success" dot>OK</Badge>
+                        )}
+                      </td>
+                      <td className="py-3.5 text-right text-xs text-slate-400">
+                        {formatDate(sim.createdAt)}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+
+            {/* Quick insight row */}
+            <div className="mt-4 flex items-center gap-2 rounded-lg bg-emerald-50 border border-emerald-100 px-4 py-3">
+              <TrendingDown className="h-4 w-4 text-emerald-600 shrink-0" aria-hidden="true" />
+              <p className="text-xs text-emerald-800">
+                <strong>Oportunidade detectada:</strong> A simulação NCM 7318.15.00 possui{" "}
+                <strong>R$&nbsp;4.200 em créditos não aproveitados</strong> de IBS estadual. Revise a apuração.
+              </p>
+            </div>
+          </CardContent>
+        </Card>
+      </div>
+    </div>
+  );
+}

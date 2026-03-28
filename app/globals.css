@@ -1,0 +1,98 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --background: 248 250 252; /* slate-50 */
+    --foreground: 15 23 42;    /* slate-900 */
+    --card: 255 255 255;
+    --card-foreground: 15 23 42;
+    --border: 226 232 240;     /* slate-200 */
+    --input: 226 232 240;
+    --primary: 30 58 138;      /* blue-900 */
+    --primary-foreground: 255 255 255;
+    --accent: 5 150 105;       /* emerald-600 */
+    --accent-foreground: 255 255 255;
+    --muted: 248 250 252;
+    --muted-foreground: 100 116 139; /* slate-500 */
+    --destructive: 220 38 38;  /* red-600 */
+    --radius: 0.75rem;
+  }
+}
+
+@layer base {
+  * {
+    @apply border-slate-200;
+  }
+
+  body {
+    @apply bg-slate-50 text-slate-900 antialiased;
+    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+  }
+
+  /* Tabular numerals for financial data */
+  .tabular-nums {
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Custom scrollbar */
+  ::-webkit-scrollbar {
+    @apply w-1.5 h-1.5;
+  }
+  ::-webkit-scrollbar-track {
+    @apply bg-transparent;
+  }
+  ::-webkit-scrollbar-thumb {
+    @apply rounded-full bg-slate-300;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    @apply bg-slate-400;
+  }
+}
+
+@layer components {
+  /* Focus ring — accessible 2px outline */
+  .focus-ring {
+    @apply focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2;
+  }
+
+  /* Financial card pattern */
+  .card-financial {
+    @apply bg-white rounded-xl border border-slate-200 shadow-card p-6;
+  }
+
+  /* Gradient brand background */
+  .bg-brand-gradient {
+    background: linear-gradient(135deg, #1e3a8a 0%, #1d4ed8 50%, #0ea5e9 100%);
+  }
+
+  /* Sidebar pattern */
+  .sidebar-item {
+    @apply flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-all duration-150;
+    @apply text-slate-400 hover:text-white hover:bg-white/10;
+  }
+
+  .sidebar-item-active {
+    @apply text-white bg-white/15;
+  }
+}
+
+@layer utilities {
+  .text-balance {
+    text-wrap: balance;
+  }
+}
+
+/* Recharts tooltip override */
+.recharts-tooltip-wrapper .recharts-default-tooltip {
+  @apply !rounded-xl !border-slate-200 !shadow-card-lg !bg-white;
+}
+
+/* Input autofill override */
+input:-webkit-autofill,
+input:-webkit-autofill:hover,
+input:-webkit-autofill:focus {
+  -webkit-box-shadow: 0 0 0 30px white inset !important;
+  -webkit-text-fill-color: #0f172a !important;
+}
