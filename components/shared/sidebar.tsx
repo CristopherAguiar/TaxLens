@@ -102,6 +102,7 @@ export function Sidebar() {
               key={item.href}
               href={item.href}
               aria-current={isActive ? "page" : undefined}
+              data-tutorial-id={`sidebar-${item.href === "/dashboard" ? "dashboard" : item.href === "/simulacao" ? "simulacao" : item.href === "/assistente" ? "assistente" : "perfil"}`}
               className={cn(
                 "group flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-all duration-150",
                 isActive

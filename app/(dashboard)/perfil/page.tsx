@@ -1,5 +1,7 @@
-import type { Metadata } from "next";
-import { User, Building2, Shield, CreditCard, Bell, Key, ChevronRight } from "lucide-react";
+"use client";
+
+import { useState } from "react";
+import { User, Building2, Shield, CreditCard, Bell, Key, ChevronRight, BookOpen, RotateCcw } from "lucide-react";
 import { Header } from "@/components/shared/header";
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -7,11 +9,10 @@ import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { formatCNPJ } from "@/lib/utils";
-
-export const metadata: Metadata = {
-  title: "Minha Conta",
-  description: "Gerencie seu perfil, empresa e assinatura TaxLens.",
-};
+import { useUserPreferences } from "@/lib/user-preferences";
+import { useTutorialStore } from "@/lib/tutorial-store";
+import { getTutorialSteps } from "@/lib/tutorial-steps";
+import type { UserLevel } from "@/lib/types";
 
 const menuSections = [
   {
@@ -45,6 +46,24 @@ function Field({ label, id, children }: { label: string; id: string; children: R
 
 export default function PerfilPage() {
   const cnpjFormatted = formatCNPJ("12345678000199");
+  const { knowledgeLevel, updateLevel, resetTutorial } = useUserPreferences();
+  const { startTutorial } = useTutorialStore();
+  const [selectedLevel, setSelectedLevel] = useState<UserLevel | null>(null);
+
+  // Atualizar nível quando clicado
+  const handleLevelChange = (level: UserLevel) => {
+    setSelectedLevel(level);
+    updateLevel(level);
+  };
+
+  // Reiniciar o tutorial
+  const handleRestartTutorial = () => {
+    resetTutorial();
+    if (knowledgeLevel) {
+      const steps = getTutorialSteps(knowledgeLevel);
+      startTutorial(steps);
+    }
+  };
 
   return (
     <div className="flex flex-col">
@@ -170,6 +189,60 @@ export default function PerfilPage() {
             </div>
           </CardContent>
         </Card>
+
+        {/* Knowledge Level */}
+        {knowledgeLevel && (
+          <Card>
+            <CardHeader>
+              <div className="flex items-center gap-2">
+                <BookOpen className="h-4 w-4 text-blue-600" aria-hidden="true" />
+                <CardTitle>Nível de Conhecimento</CardTitle>
+              </div>
+              <CardDescription>
+                Isso determina a linguagem e o nível de detalhe nas simulações
+              </CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-4">
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+                {(['iniciante', 'intermediario', 'avancado'] as UserLevel[]).map((level) => (
+                  <button
+                    key={level}
+                    onClick={() => handleLevelChange(level)}
+                    className={`flex flex-col gap-2 p-4 rounded-lg border-2 transition-all cursor-pointer ${
+                      knowledgeLevel === level
+                        ? 'border-blue-500 bg-blue-50 dark:bg-blue-950/30'
+                        : 'border-border hover:border-blue-300 dark:hover:border-blue-700'
+                    }`}
+                  >
+                    <p className="font-semibold text-sm capitalize">
+                      {level === 'iniciante'
+                        ? '🎯 Iniciante'
+                        : level === 'intermediario'
+                          ? '📈 Intermediário'
+                          : '⚡ Avançado'}
+                    </p>
+                    <p className="text-xs text-muted-foreground">
+                      {level === 'iniciante'
+                        ? 'Linguagem simples com exemplos'
+                        : level === 'intermediario'
+                          ? 'Equilibrado e técnico'
+                          : 'Termos e conceitos técnicos'}
+                    </p>
+                  </button>
+                ))}
+              </div>
+
+              <Button
+                onClick={handleRestartTutorial}
+                variant="outline"
+                className="w-full gap-2"
+              >
+                <RotateCcw className="h-4 w-4" />
+                Reiniciar tutorial
+              </Button>
+            </CardContent>
+          </Card>
+        )}
 
         {/* Danger zone */}
         <Card className="border-red-200 dark:border-red-900">

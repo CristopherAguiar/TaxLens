@@ -1,8 +1,10 @@
 "use client";
 
-import React, { useState, useCallback } from "react";
+import React, { useState, useCallback, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { useSimulationStore } from "@/lib/simulation-store";
+import { useTutorialStore } from "@/lib/tutorial-store";
+import { useUserPreferences } from "@/lib/user-preferences";
 import type { SimulationResult, SimulationInputsSnapshot } from "@/lib/types";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -121,6 +123,37 @@ const CATEGORIAS = [
 ];
 
 const TIPOS_PRODUTO = ["Revenda", "Produção própria", "Importado"];
+
+// Labels adaptados por nível de conhecimento
+const LABEL_BY_LEVEL = {
+  iniciante: {
+    cnpjPlaceholder: "Ex: 12.345.678/0001-90",
+    cnpjHelper: "O CNPJ é um número que identifica sua empresa. Clique na lupa para preencher automaticamente.",
+    estadoLabel: "Em qual Estado fica sua empresa?",
+    estadoHelper: "O Estado define as alíquotas de IBS (Imposto sobre Bens e Serviços) que você pagará.",
+    cidadeLabel: "E em qual Cidade?",
+    faturamentoLabel: "Quanto sua empresa faturou no último ano? (em R$)",
+    faturamentoHelper: "Faturamento é o total de vendas da sua empresa em um período.",
+  },
+  intermediario: {
+    cnpjPlaceholder: "00.000.000/0000-00",
+    cnpjHelper: "Preencha ou use a busca automática",
+    estadoLabel: "Estado",
+    estadoHelper: "Define alíquota IBS estadual",
+    cidadeLabel: "Município",
+    faturamentoLabel: "Faturamento (R$)",
+    faturamentoHelper: "Total de vendas no período",
+  },
+  avancado: {
+    cnpjPlaceholder: "00.000.000/0000-00",
+    cnpjHelper: "Buscar dados via API",
+    estadoLabel: "UF",
+    estadoHelper: "",
+    cidadeLabel: "Município",
+    faturamentoLabel: "Faturamento (R$)",
+    faturamentoHelper: "",
+  },
+};
 
 const TAXA_REDUCAO_CATEGORIA: Record<string, number> = {
   Alimentos: 60,
@@ -428,20 +461,24 @@ function StepPersonalidade({
 function StepEndereco({
   state,
   update,
+  labels,
 }: {
   state: FormState;
   update: (p: Partial<FormState>) => void;
+  labels?: typeof LABEL_BY_LEVEL.iniciante;
 }) {
+  const displayLabels = labels || LABEL_BY_LEVEL.avancado;
+
   return (
     <div className="space-y-5">
       <p className="text-sm text-muted-foreground">
-        O endereço define as alíquotas de IBS estadual e municipal aplicáveis.
+        {displayLabels.estadoHelper}
       </p>
       <div className="space-y-1.5">
-        <Label htmlFor="estado">Estado *</Label>
+        <Label htmlFor="estado">{displayLabels.estadoLabel} *</Label>
         <Select value={state.estado} onValueChange={(v) => update({ estado: v ?? "", cidade: "" })}>
           <SelectTrigger id="estado" className="cursor-pointer">
-            <SelectValue placeholder="Selecione o estado" />
+            <SelectValue placeholder={`Selecione o ${displayLabels.estadoLabel.toLowerCase()}`} />
           </SelectTrigger>
           <SelectContent>
             {ESTADOS.map((e) => (
@@ -451,7 +488,7 @@ function StepEndereco({
         </Select>
       </div>
       <div className="space-y-1.5">
-        <Label htmlFor="cidade">Cidade *</Label>
+        <Label htmlFor="cidade">{displayLabels.cidadeLabel} *</Label>
         <Input
           id="cidade"
           placeholder="Nome da cidade"
@@ -746,10 +783,13 @@ function StepProdutos({
 function StepFaturamento({
   state,
   update,
+  labels,
 }: {
   state: FormState;
   update: (p: Partial<FormState>) => void;
+  labels?: typeof LABEL_BY_LEVEL.iniciante;
 }) {
+  const displayLabels = labels || LABEL_BY_LEVEL.avancado;
   const cats = [...new Set(state.produtos.map((p) => p.categoria))];
 
   function parseMoney(raw: string): number {
@@ -787,7 +827,7 @@ function StepFaturamento({
   return (
     <div className="space-y-5">
       <p className="text-sm text-muted-foreground">
-        Preencha o faturamento anual por categoria selecionada (em R$).
+        {displayLabels.faturamentoHelper}
       </p>
 
       {cats.length === 0 ? (
@@ -1219,10 +1259,20 @@ function canProceed(step: number, state: FormState): boolean {
 export default function SimuladorPage() {
   const router = useRouter();
   const { addSimulation } = useSimulationStore();
+  const { endTutorial } = useTutorialStore();
+  const { isIniciante } = useUserPreferences();
   const [step, setStep] = useState(0);
   const [state, setState] = useState<FormState>(INITIAL_STATE);
   const [result, setResult] = useState<SimulationResult | null>(null);
   const [showResult, setShowResult] = useState(false);
+
+  // Desativar tutorial durante a simulação
+  useEffect(() => {
+    endTutorial();
+  }, [endTutorial]);
+
+  // Selecionar labels baseado no nível
+  const labels = isIniciante ? LABEL_BY_LEVEL.iniciante : LABEL_BY_LEVEL.avancado;
 
   const update = useCallback((partial: Partial<FormState>) => {
     setState((prev) => ({ ...prev, ...partial }));
@@ -1366,10 +1416,10 @@ export default function SimuladorPage() {
             <Card className="shadow-sm border-border">
               <CardContent className="pt-6 pb-6">
                 {step === 0 && <StepPersonalidade state={state} update={update} />}
-                {step === 1 && <StepEndereco state={state} update={update} />}
+                {step === 1 && <StepEndereco state={state} update={update} labels={labels} />}
                 {step === 2 && <StepEstrutura state={state} update={update} />}
                 {step === 3 && <StepProdutos state={state} update={update} />}
-                {step === 4 && <StepFaturamento state={state} update={update} />}
+                {step === 4 && <StepFaturamento state={state} update={update} labels={labels} />}
                 {step === 5 && <StepCustos state={state} update={update} />}
               </CardContent>
             </Card>

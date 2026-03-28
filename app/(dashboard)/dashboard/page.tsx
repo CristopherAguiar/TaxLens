@@ -142,7 +142,7 @@ export default function DashboardPage() {
         {/* KPI Grid */}
         <section aria-labelledby="kpi-heading">
           <h2 id="kpi-heading" className="sr-only">Indicadores-chave de performance tributária</h2>
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3" data-tutorial-id="dashboard-kpi-grid">
             {kpis.map(({ metric, format, colorScheme, icon }) => (
               <KPICard
                 key={metric.label}
