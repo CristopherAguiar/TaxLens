@@ -12,6 +12,7 @@ import {
   Clock,
 } from "lucide-react";
 import { Header } from "@/components/shared/header";
+import { DashboardGuard } from "@/components/dashboard/dashboard-guard";
 import { KPICard } from "@/components/dashboard/kpi-card";
 import { ReformTimeline } from "@/components/dashboard/reform-timeline";
 import { TaxTrendChart } from "@/components/dashboard/tax-chart";
@@ -123,15 +124,16 @@ export default function DashboardPage() {
         }
       />
 
+      <DashboardGuard>
       <div className="flex flex-col gap-6 p-6">
         {/* Reform phase alert — marketing: urgency trigger */}
-        <div className="flex items-start gap-3 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3.5">
+        <div className="flex items-start gap-3 rounded-xl border border-amber-500/20 bg-amber-500/8 px-4 py-3.5">
           <Clock className="mt-0.5 h-4 w-4 shrink-0 text-amber-600" aria-hidden="true" />
           <div className="flex-1 min-w-0">
-            <p className="text-sm font-semibold text-amber-900">
+            <p className="text-sm font-semibold text-amber-300">
               Fase de Testes CBS/IBS iniciada em 2026
             </p>
-            <p className="text-xs text-amber-700 mt-0.5">
+            <p className="text-xs text-amber-400/80 mt-0.5">
               2028 marca a entrada em vigor plena da CBS. Você tem{" "}
               <strong>menos de 2 anos</strong> para adaptar precificação e sistemas. Simule agora.
             </p>
@@ -186,7 +188,7 @@ export default function DashboardPage() {
             <div className="overflow-x-auto -mx-6 px-6">
               <table className="w-full text-sm" aria-label="Simulações tributárias recentes">
                 <thead>
-                  <tr className="border-b border-slate-100">
+                  <tr className="border-b border-white/8">
                     <th scope="col" className="pb-3 text-left text-xs font-medium text-slate-500">
                       NCM / Produto
                     </th>
@@ -207,15 +209,15 @@ export default function DashboardPage() {
                     </th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-50">
+                <tbody className="divide-y divide-white/5">
                   {recentSimulations.map((sim) => (
                     <tr
                       key={sim.id}
-                      className="group hover:bg-slate-50/60 transition-colors"
+                      className="group hover:bg-white/4 transition-colors"
                     >
                       <td className="py-3.5 pr-4">
                         <div>
-                          <p className="font-medium text-slate-900 font-mono text-xs">
+                          <p className="font-medium text-slate-200 font-mono text-xs">
                             {sim.ncm}
                           </p>
                           <p className="text-xs text-slate-500 mt-0.5 truncate max-w-[200px]">
@@ -223,10 +225,10 @@ export default function DashboardPage() {
                           </p>
                         </div>
                       </td>
-                      <td className="py-3.5 text-right tabular-nums text-slate-700">
+                      <td className="py-3.5 text-right tabular-nums text-slate-400">
                         {formatCurrency(sim.baseValue)}
                       </td>
-                      <td className="py-3.5 text-right tabular-nums font-medium text-slate-900">
+                      <td className="py-3.5 text-right tabular-nums font-medium text-slate-200">
                         {formatCurrency(sim.totalTax)}
                       </td>
                       <td className="py-3.5 text-right tabular-nums">
@@ -260,9 +262,9 @@ export default function DashboardPage() {
             </div>
 
             {/* Quick insight row */}
-            <div className="mt-4 flex items-center gap-2 rounded-lg bg-emerald-50 border border-emerald-100 px-4 py-3">
-              <TrendingDown className="h-4 w-4 text-emerald-600 shrink-0" aria-hidden="true" />
-              <p className="text-xs text-emerald-800">
+            <div className="mt-4 flex items-center gap-2 rounded-lg border px-4 py-3" style={{ background: "rgba(46,204,113,0.06)", borderColor: "rgba(46,204,113,0.2)" }}>
+              <TrendingDown className="h-4 w-4 shrink-0" style={{ color: "#2ecc71" }} aria-hidden="true" />
+              <p className="text-xs" style={{ color: "rgba(46,204,113,0.9)" }}>
                 <strong>Oportunidade detectada:</strong> A simulação NCM 7318.15.00 possui{" "}
                 <strong>R$&nbsp;4.200 em créditos não aproveitados</strong> de IBS estadual. Revise a apuração.
               </p>
@@ -270,6 +272,7 @@ export default function DashboardPage() {
           </CardContent>
         </Card>
       </div>
+      </DashboardGuard>
     </div>
   );
 }

@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState, useCallback } from "react";
+import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -948,9 +949,11 @@ function StepCustos({
 function ResultsSection({
   result,
   onNova,
+  onPainel,
 }: {
   result: SimulationResult;
   onNova: () => void;
+  onPainel: () => void;
 }) {
   const melhorReforma = result.economia > 0;
 
@@ -1157,16 +1160,18 @@ function ResultsSection({
       </Card>
 
       {/* Actions */}
-      <div className="flex flex-col sm:flex-row gap-3 pt-2">
-        <Button onClick={onNova} variant="outline" className="flex-1 gap-2 cursor-pointer">
-          <RefreshCw className="w-4 h-4" /> Nova Simulação
+      <div className="flex flex-col gap-3 pt-2">
+        <Button onClick={onPainel} className="w-full gap-2 cursor-pointer h-12 text-base font-semibold">
+          <Star className="w-4 h-4" /> Ver Painel Executivo
         </Button>
-        <Button variant="outline" className="flex-1 gap-2 cursor-pointer opacity-50" disabled>
-          <FileText className="w-4 h-4" /> Minhas Simulações
-        </Button>
-        <Button className="flex-1 gap-2 cursor-pointer opacity-50" disabled>
-          <Download className="w-4 h-4" /> Baixar PDF
-        </Button>
+        <div className="flex flex-col sm:flex-row gap-3">
+          <Button onClick={onNova} variant="outline" className="flex-1 gap-2 cursor-pointer">
+            <RefreshCw className="w-4 h-4" /> Nova Simulação
+          </Button>
+          <Button variant="outline" className="flex-1 gap-2 cursor-pointer opacity-50" disabled>
+            <Download className="w-4 h-4" /> Baixar PDF
+          </Button>
+        </div>
       </div>
     </div>
   );
@@ -1220,6 +1225,7 @@ function canProceed(step: number, state: FormState): boolean {
 }
 
 export default function SimuladorPage() {
+  const router = useRouter();
   const [step, setStep] = useState(0);
   const [state, setState] = useState<FormState>(INITIAL_STATE);
   const [result, setResult] = useState<SimulationResult | null>(null);
@@ -1248,6 +1254,17 @@ export default function SimuladorPage() {
     setResult(null);
     setShowResult(false);
     setStep(0);
+  }
+
+  function handlePainel() {
+    if (result) {
+      try {
+        localStorage.setItem("taxlens_result", JSON.stringify({ ...result, savedAt: new Date().toISOString() }));
+      } catch {
+        // ignore
+      }
+    }
+    router.push("/dashboard");
   }
 
   const progress = showResult ? 100 : Math.round((step / STEPS.length) * 100);
@@ -1394,7 +1411,7 @@ export default function SimuladorPage() {
                 <ChevronLeft className="w-4 h-4" /> Editar dados
               </Button>
             </div>
-            <ResultsSection result={result} onNova={handleNova} />
+            <ResultsSection result={result} onNova={handleNova} onPainel={handlePainel} />
           </>
         )}
       </main>

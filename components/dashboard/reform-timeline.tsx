@@ -59,7 +59,8 @@ export function ReformTimeline() {
         <div className="relative">
           {/* Vertical line */}
           <div
-            className="absolute left-5 top-0 bottom-0 w-px bg-slate-200"
+            className="absolute left-5 top-0 bottom-0 w-px"
+            style={{ background: "rgba(255,255,255,0.08)" }}
             aria-hidden="true"
           />
 
@@ -76,14 +77,21 @@ export function ReformTimeline() {
                       className={cn(
                         "flex h-10 w-10 items-center justify-center rounded-full border-2",
                         status === "current" &&
-                          "border-blue-600 bg-blue-600 text-white",
+                          "border-white text-white",
                         status === "future" && !isLast &&
-                          "border-slate-200 bg-white text-slate-400",
+                          "border-white/10 text-gray-500",
                         status === "future" && isLast &&
-                          "border-emerald-200 bg-emerald-50 text-emerald-600",
+                          "border-gray-400/40 text-gray-400",
                         status === "past" &&
-                          "border-slate-200 bg-slate-50 text-slate-400"
+                          "border-white/8 text-gray-600"
                       )}
+                      style={
+                        status === "current"
+                          ? { background: "rgba(255,255,255,0.12)" }
+                          : isLast
+                          ? { background: "rgba(200,200,200,0.10)" }
+                          : { background: "rgba(255,255,255,0.04)" }
+                      }
                       aria-hidden="true"
                     >
                       {status === "current" ? (
@@ -104,7 +112,7 @@ export function ReformTimeline() {
                       <span
                         className={cn(
                           "text-sm font-semibold",
-                          status === "current" ? "text-blue-700" : "text-slate-900"
+                          status === "current" ? "text-white" : "text-gray-200"
                         )}
                       >
                         {phase.year}
@@ -113,13 +121,22 @@ export function ReformTimeline() {
                         className={cn(
                           "rounded-full px-2 py-0.5 text-[11px] font-medium",
                           phase.isTestingPhase
-                            ? "bg-amber-100 text-amber-700"
+                            ? "text-amber-300"
                             : isLast
-                            ? "bg-emerald-100 text-emerald-700"
+                            ? "text-gray-300"
                             : status === "current"
-                            ? "bg-blue-100 text-blue-700"
-                            : "bg-slate-100 text-slate-600"
+                            ? "text-white"
+                            : "text-gray-500"
                         )}
+                      style={{
+                        background: phase.isTestingPhase
+                          ? "rgba(245,158,11,0.12)"
+                          : isLast
+                          ? "rgba(200,200,200,0.12)"
+                          : status === "current"
+                          ? "rgba(255,255,255,0.12)"
+                          : "rgba(255,255,255,0.06)",
+                      }}
                       >
                         {phase.label}
                       </span>
@@ -131,14 +148,14 @@ export function ReformTimeline() {
 
                     {/* Rate badges */}
                     <div className="mt-2 flex flex-wrap gap-2">
-                      <span className="rounded-md bg-blue-50 px-2 py-0.5 text-[11px] font-medium text-blue-700">
+                      <span className="rounded-md px-2 py-0.5 text-[11px] font-medium text-gray-300" style={{ background: "rgba(176,176,176,0.15)" }}>
                         CBS {phase.cbsRate}%
                       </span>
-                      <span className="rounded-md bg-slate-100 px-2 py-0.5 text-[11px] font-medium text-slate-600">
+                      <span className="rounded-md px-2 py-0.5 text-[11px] font-medium text-gray-400" style={{ background: "rgba(255,255,255,0.06)" }}>
                         IBS {phase.ibsRate}%
                       </span>
                       {!phase.isTestingPhase && (
-                        <span className="rounded-md bg-red-50 px-2 py-0.5 text-[11px] font-medium text-red-600">
+                        <span className="rounded-md px-2 py-0.5 text-[11px] font-medium text-red-400" style={{ background: "rgba(239,68,68,0.12)" }}>
                           ICMS/ISS -{phase.icmsIssReduction}%
                         </span>
                       )}

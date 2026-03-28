@@ -1,13 +1,10 @@
-import type { Metadata } from "next";
+"use client";
+
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { Shield, ArrowRight, CheckCircle2, TrendingDown, BarChart3 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-
-export const metadata: Metadata = {
-  title: "Acesso Seguro",
-  description: "Entre no ambiente seguro do TaxLens e acesse seus dados tributários.",
-};
 
 const valueProps = [
   { icon: BarChart3, text: "Simulações CBS/IBS com dados oficiais do governo" },
@@ -16,6 +13,12 @@ const valueProps = [
 ];
 
 export default function LoginPage() {
+  const router = useRouter();
+
+  function handleGovBr() {
+    router.push("/onboarding");
+  }
+
   return (
     <div className="flex min-h-screen">
       {/* Left panel — Brand + Value Proposition */}
@@ -124,6 +127,7 @@ export default function LoginPage() {
               variant="default"
               size="lg"
               className="w-full gap-3 h-12"
+              onClick={handleGovBr}
             >
               <div className="flex h-5 w-5 items-center justify-center rounded-sm bg-white/20 text-[9px] font-black leading-none text-white">
                 gov
@@ -149,7 +153,7 @@ export default function LoginPage() {
           </div>
 
           {/* Email/password form */}
-          <form className="flex flex-col gap-4" noValidate>
+          <form className="flex flex-col gap-4" noValidate action="/onboarding">
             <div className="flex flex-col gap-1.5">
               <label htmlFor="email" className="text-sm font-medium">E-mail corporativo</label>
               <Input

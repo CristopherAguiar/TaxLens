@@ -33,11 +33,11 @@ const CustomTooltip = ({
   if (!active || !payload?.length) return null;
 
   return (
-    <div className="rounded-xl border border-slate-200 bg-white p-3 shadow-card-lg">
-      <p className="mb-2 text-xs font-semibold text-slate-700">{label}</p>
+    <div className="rounded-xl p-3 shadow-card-lg" style={{ background: "rgba(15,15,15,0.85)", backdropFilter: "blur(20px)", border: "1px solid rgba(255,255,255,0.08)" }}>
+      <p className="mb-2 text-xs font-semibold text-gray-200">{label}</p>
       {payload.map((entry) => (
         <div key={entry.name} className="flex items-center justify-between gap-4 text-xs">
-          <span className="flex items-center gap-1.5 text-slate-600">
+          <span className="flex items-center gap-1.5 text-gray-400">
             <span
               className="h-2 w-2 rounded-full"
               style={{ backgroundColor: entry.color }}
@@ -45,7 +45,7 @@ const CustomTooltip = ({
             />
             {entry.name}
           </span>
-          <span className="font-semibold tabular-nums text-slate-900">
+          <span className="font-semibold tabular-nums text-white">
             {new Intl.NumberFormat("pt-BR", {
               style: "currency",
               currency: "BRL",
@@ -73,19 +73,19 @@ export function TaxTrendChart() {
             <AreaChart data={trendData} margin={{ top: 4, right: 4, left: -16, bottom: 0 }}>
               <defs>
                 <linearGradient id="cbsGradient" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="5%" stopColor="#1d4ed8" stopOpacity={0.15} />
-                  <stop offset="95%" stopColor="#1d4ed8" stopOpacity={0} />
+                  <stop offset="5%" stopColor="#b0b0b0" stopOpacity={0.35} />
+                  <stop offset="95%" stopColor="#b0b0b0" stopOpacity={0} />
                 </linearGradient>
                 <linearGradient id="ibsGradient" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="5%" stopColor="#059669" stopOpacity={0.15} />
-                  <stop offset="95%" stopColor="#059669" stopOpacity={0} />
+                  <stop offset="5%" stopColor="#808080" stopOpacity={0.35} />
+                  <stop offset="95%" stopColor="#808080" stopOpacity={0} />
                 </linearGradient>
                 <linearGradient id="totalGradient" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="5%" stopColor="#0ea5e9" stopOpacity={0.2} />
-                  <stop offset="95%" stopColor="#0ea5e9" stopOpacity={0} />
+                  <stop offset="5%" stopColor="#c8c8c8" stopOpacity={0.4} />
+                  <stop offset="95%" stopColor="#c8c8c8" stopOpacity={0} />
                 </linearGradient>
               </defs>
-              <CartesianGrid strokeDasharray="3 3" stroke="#f1f5f9" />
+              <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.05)" />
               <XAxis
                 dataKey="month"
                 tick={{ fontSize: 11, fill: "#94a3b8" }}
@@ -115,31 +115,31 @@ export function TaxTrendChart() {
                 type="monotone"
                 dataKey="total"
                 name="Total tributário"
-                stroke="#0ea5e9"
+                stroke="#c8c8c8"
                 strokeWidth={2}
                 fill="url(#totalGradient)"
                 dot={false}
-                activeDot={{ r: 4 }}
+                activeDot={{ r: 4, fill: "#c8c8c8" }}
               />
               <Area
                 type="monotone"
                 dataKey="cbs"
                 name="CBS"
-                stroke="#1d4ed8"
+                stroke="#b0b0b0"
                 strokeWidth={1.5}
                 fill="url(#cbsGradient)"
                 dot={false}
-                activeDot={{ r: 3 }}
+                activeDot={{ r: 3, fill: "#b0b0b0" }}
               />
               <Area
                 type="monotone"
                 dataKey="ibs"
                 name="IBS"
-                stroke="#059669"
+                stroke="#808080"
                 strokeWidth={1.5}
                 fill="url(#ibsGradient)"
                 dot={false}
-                activeDot={{ r: 3 }}
+                activeDot={{ r: 3, fill: "#808080" }}
               />
             </AreaChart>
           </ResponsiveContainer>

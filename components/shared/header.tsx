@@ -12,12 +12,12 @@ interface HeaderProps {
 
 export function Header({ title, subtitle, actions }: HeaderProps) {
   return (
-    <header className="flex h-16 items-center justify-between border-b border-slate-200 bg-white px-6">
+    <header className="flex h-16 items-center justify-between px-6 glass-strong sticky top-0 z-10" style={{ borderBottom: "1px solid rgba(255,255,255,0.07)" }}>
       {/* Page title */}
       <div>
-        <h1 className="text-lg font-semibold text-slate-900 leading-tight">{title}</h1>
+        <h1 className="text-lg font-semibold text-white leading-tight">{title}</h1>
         {subtitle && (
-          <p className="text-xs text-slate-500 mt-0.5">{subtitle}</p>
+          <p className="text-xs text-slate-400 mt-0.5">{subtitle}</p>
         )}
       </div>
 
