@@ -1,22 +1,117 @@
-// ─── Core Tax Engine Types ────────────────────────────────────────────────────
+// ─── Core Tax Engine Types (Official SERPRO Format) ──────────────────────────
 
-export interface TaxCalculationInput {
-  ncm: string;
-  description: string;
-  baseValue: number;
-  state: string;
-  municipality: string;
-  sector: string;
-  year: number;
-  isService: boolean;
+/**
+ * Componentes da base de cálculo que INTEGRAM
+ * (somam para formar a base)
+ */
+export interface ComponenteBaseCalculoInput {
+  valorBem: number;
+  ajusteAcrescimos?: number;
+  juros?: number;
+  multas?: number;
+  encargos?: number;
+  frete?: number;
+  impostoSeletivo?: number;
+  outrosTributos?: number;
+  demaisImportancias?: number;
 }
 
+/**
+ * Componentes que NÃO integram a base (são subtraídos)
+ */
+export interface ComponentesNaoIntegram {
+  icms?: number;
+  iss?: number;
+  pis?: number;
+  pisImportacao?: number;
+  cofins?: number;
+  cofinsImportacao?: number;
+  cosip?: number;
+  ipi?: number;
+  descontoIncondicional?: number;
+}
+
+/**
+ * Imposto Seletivo com sub-campos
+ */
+export interface ImpostoSeletivoInput {
+  cst: string;
+  cClassTrib: string;
+  baseCalculo: number;
+  quantidade?: number;
+  unidade?: string;
+  aliquotaAdValorem?: number; // em %
+  aliquotaAdRem?: number; // por unidade
+  valorImpostoSeletivoInformado?: number;
+}
+
+/**
+ * Tributação Regular (reclassificação opcional)
+ */
+export interface TributacaoRegularInput {
+  cst: string;
+  cClassTrib: string;
+}
+
+/**
+ * Item da Operação de Consumo
+ */
+export interface ItemOperacaoInput {
+  numero: number;
+  ncm?: string;
+  nbs?: string;
+  cst: string; // OBRIGATÓRIO - 3 dígitos
+  cClassTrib: string; // OBRIGATÓRIO - 6 dígitos
+  baseCalculo: number;
+  quantidade?: number;
+  unidade?: string;
+  componentesIntegram?: ComponenteBaseCalculoInput;
+  componentesNaoIntegram?: ComponentesNaoIntegram;
+  impostoSeletivo?: ImpostoSeletivoInput;
+  tributacaoRegular?: TributacaoRegularInput;
+}
+
+/**
+ * Operação de Consumo de Bens e Serviços (Input Principal)
+ * Baseada no ROC (Relatório de Operação Consumo) oficial do SERPRO
+ */
+export interface TaxCalculationInput {
+  id: string; // UUID do ROC
+  versao: string; // ex: "0.0.1"
+  dhFatoGerador: string; // ISO 8601 datetime em UTC - OBRIGATÓRIO
+  municipio: number; // Código IBGE
+  uf: string; // ex: "RS"
+  itens: ItemOperacaoInput[]; // OBRIGATÓRIO - pelo menos 1 item
+
+  // Campos legados (backward compatibility)
+  ncm?: string;
+  description?: string;
+  baseValue?: number;
+  state?: string;
+  municipality?: string;
+  sector?: string;
+  year?: number;
+  isService?: boolean;
+}
+
+/**
+ * Créditos tributários desdobrados
+ */
 export interface TaxCredits {
   recoverable: number;
   nonRecoverable: number;
   total: number;
   inputCredits: number;
   employeeCredits: number;
+}
+
+/**
+ * Créditos no novo formato (conforme Python)
+ */
+export interface CreditosTributarios {
+  recuperavel: number;
+  naoRecuperavel: number;
+  total: number;
 }
 
 export interface TaxBreakdown {
@@ -32,6 +127,20 @@ export interface TaxBreakdown {
   effectiveRate: number;
   netTax: number;
   credits: TaxCredits;
+}
+
+/**
+ * Resultado de cálculo para um item CBS/IBS (novo formato)
+ */
+export interface ResultadoCalculoCbs {
+  baseCalculo: number;
+  aliquota: number;
+  aliquotaEfetiva: number;
+  tributoCalculado: number;
+  tributoDue: number;
+  percentualDiferimento: number;
+  valorDiferimento: number;
+  memoriaCalculo: Record<string, any>;
 }
 
 export interface TaxComparison {
@@ -52,6 +161,22 @@ export interface TaxComparison {
   delta: number;
   deltaPercentage: number;
   isReduction: boolean;
+}
+
+/**
+ * Comparativa com sistema atual (novo formato)
+ */
+export interface ComparativaSistemaAtual {
+  pis: number;
+  cofins: number;
+  icms: number;
+  iss: number;
+  totalAtual: number;
+  taxaEfetivaAtual: number;
+  novoTotal: number;
+  taxaEfetivaNova: number;
+  delta: number;
+  deltaPercentual: number;
 }
 
 export type InsightType = "warning" | "opportunity" | "info" | "critical";
@@ -86,6 +211,23 @@ export interface TaxCalculationResult {
   comparison: TaxComparison;
   insights: TaxInsight[];
   timeline: TransitionPhase[];
+}
+
+/**
+ * Resultado completo da operação (novo formato oficial)
+ */
+export interface ResultadoOperacao {
+  id: string;
+  dhCriacao: string;
+  operacaoInput: TaxCalculationInput;
+  resultadosPorItem: ResultadoCalculoCbs[];
+  cbsTotal: number;
+  ibsTotal: number;
+  impostoSeletivoTotal: number;
+  totalTributos: number;
+  creditos: CreditosTributarios;
+  comparativaSistemaAtual?: ComparativaSistemaAtual;
+  alertas?: Array<Record<string, any>>;
 }
 
 // ─── Dashboard & KPI Types ────────────────────────────────────────────────────
@@ -186,4 +328,74 @@ export interface TaxEngineApiRequest {
   sector: string;
   year?: number;
   isService?: boolean;
+}
+
+// ─── Simulation Result (Wizard Output) ────────────────────────────────────────
+
+export interface TransicaoPoint {
+  ano: number;
+  total: number;
+  ibs: number;
+  cbs: number;
+}
+
+export interface SimulationResult {
+  reformaCarga: number;
+  atualCarga: number;
+  economia: number;
+  faturamentoTotal: number;
+  reformaTotal: number;
+  atualTotal: number;
+  transicao: TransicaoPoint[];
+}
+
+// ─── Simulation Inputs Snapshot ────────────────────────────────────────────────
+
+export interface SimulationInputsSnapshot {
+  personType: "PF" | "PJ";
+  nomeFantasia: string;
+  cnpj: string;
+  estado: string;
+  cidade: string;
+  produtos: string[];
+  faturamentoTotal: number;
+}
+
+// ─── Stored Simulation ─────────────────────────────────────────────────────────
+
+export interface StoredSimulation {
+  id: string;
+  name: string;
+  createdAt: string;
+  updatedAt: string;
+  inputs: SimulationInputsSnapshot;
+  result: SimulationResult;
+}
+
+// ─── User Level & Tutorial ────────────────────────────────────────────────────────
+
+export type UserLevel = "iniciante" | "intermediario" | "avancado";
+
+/**
+ * Dados de onboarding persistidos
+ */
+export interface OnboardingData {
+  role: string;
+  companySize: string;
+  taxRegime: string;
+  knowledgeLevel: UserLevel;
+  completedAt: string;
+  tutorialCompleted?: boolean; // marca se o tutorial guiado foi concluído
+}
+
+/**
+ * Configuração de um step do tutorial (coach mark)
+ */
+export interface TutorialStepConfig {
+  id: string;
+  targetId: string; // data-tutorial-id do elemento alvo
+  title: string;
+  description: string;
+  position: "top" | "bottom" | "left" | "right";
+  route?: string; // rota onde o step deve estar visível (ex: "/dashboard")
 }

@@ -136,7 +136,7 @@ export function TaxBreakdownResult({ result }: TaxBreakdownProps) {
         {/* Quick metrics row */}
         <div className="mt-5 grid grid-cols-2 gap-4 border-t border-slate-100 pt-4 sm:grid-cols-4">
           {[
-            { label: "Base de cálculo", value: formatCurrency(input.baseValue), muted: false },
+            { label: "Base de cálculo", value: formatCurrency(input.baseValue ?? 0), muted: false },
             { label: "Tributo total apurado", value: formatCurrency(breakdown.totalTax), muted: false },
             { label: "Alíquota efetiva", value: formatPercentage(breakdown.effectiveRate), muted: false },
             {

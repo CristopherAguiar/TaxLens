@@ -1,4 +1,5 @@
-import type { Metadata } from "next";
+"use client";
+
 import type { ReactNode } from "react";
 import Link from "next/link";
 import {
@@ -13,6 +14,7 @@ import {
 } from "lucide-react";
 import { Header } from "@/components/shared/header";
 import { DashboardGuard } from "@/components/dashboard/dashboard-guard";
+import { SimulationSelector } from "@/components/dashboard/simulation-selector";
 import { KPICard } from "@/components/dashboard/kpi-card";
 import { ReformTimeline } from "@/components/dashboard/reform-timeline";
 import { TaxTrendChart } from "@/components/dashboard/tax-chart";
@@ -21,95 +23,82 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { formatCurrency, formatDate, formatPercentage } from "@/lib/utils";
 import type { KPIMetric, SimulationSummary } from "@/lib/types";
-
-export const metadata: Metadata = {
-  title: "Painel Executivo",
-  description: "Visão macro da carga tributária, KPIs e cronograma da Reforma Tributária.",
-};
-
-// In production, these come from the database / API
-const kpis: { metric: KPIMetric; format: "currency" | "percentage"; colorScheme: "default" | "emerald" | "amber" | "blue"; icon: ReactNode }[] = [
-  {
-    metric: {
-      label: "Carga Tributária Estimada",
-      value: 284700,
-      formatted: "R$ 284.700",
-      variation: 12.4,
-      variationLabel: "vs. sistema atual",
-      trend: "up",
-      isPositiveWhenUp: false,
-    },
-    format: "currency",
-    colorScheme: "amber",
-    icon: <DollarSign className="h-5 w-5" />,
-  },
-  {
-    metric: {
-      label: "Alíquota Efetiva CBS/IBS",
-      value: 26.4,
-      formatted: "26,4%",
-      variation: -2.1,
-      variationLabel: "vs. mês anterior",
-      trend: "down",
-      isPositiveWhenUp: false,
-    },
-    format: "percentage",
-    colorScheme: "blue",
-    icon: <Percent className="h-5 w-5" />,
-  },
-  {
-    metric: {
-      label: "Créditos Recuperáveis",
-      value: 47320,
-      formatted: "R$ 47.320",
-      variation: 8.7,
-      variationLabel: "identificados este mês",
-      trend: "up",
-      isPositiveWhenUp: true,
-    },
-    format: "currency",
-    colorScheme: "emerald",
-    icon: <RefreshCw className="h-5 w-5" />,
-  },
-];
-
-const recentSimulations: SimulationSummary[] = [
-  {
-    id: "sim-001",
-    createdAt: "2026-03-27T10:32:00Z",
-    ncm: "2106.90.10",
-    description: "Preparações alimentícias diversas",
-    baseValue: 150000,
-    totalTax: 42300,
-    effectiveRate: 28.2,
-    state: "SP",
-    hasCriticalInsight: true,
-  },
-  {
-    id: "sim-002",
-    createdAt: "2026-03-26T15:14:00Z",
-    ncm: "7318.15.00",
-    description: "Parafusos e artigos semelhantes de ferro",
-    baseValue: 85000,
-    totalTax: 19040,
-    effectiveRate: 22.4,
-    state: "MG",
-    hasCriticalInsight: false,
-  },
-  {
-    id: "sim-003",
-    createdAt: "2026-03-25T09:05:00Z",
-    ncm: "8471.30.19",
-    description: "Computadores portáteis de peso ≤ 10kg",
-    baseValue: 320000,
-    totalTax: 74240,
-    effectiveRate: 23.2,
-    state: "RJ",
-    hasCriticalInsight: false,
-  },
-];
+import { useSimulationStore } from "@/lib/simulation-store";
 
 export default function DashboardPage() {
+  const { activeSimulation, simulations, setActive } = useSimulationStore();
+
+  // Derive KPIs from active simulation
+  const kpis = activeSimulation
+    ? [
+        {
+          metric: {
+            label: "Carga Tributária Reforma",
+            value: activeSimulation.result.reformaTotal,
+            formatted: formatCurrency(activeSimulation.result.reformaTotal),
+            variation: parseFloat(
+              (
+                ((activeSimulation.result.reformaTotal - activeSimulation.result.atualTotal) /
+                  activeSimulation.result.atualTotal) *
+                100
+              ).toFixed(1)
+            ),
+            variationLabel: "vs. sistema atual",
+            trend: activeSimulation.result.reformaTotal > activeSimulation.result.atualTotal ? "up" : "down",
+            isPositiveWhenUp: false,
+          } as KPIMetric,
+          format: "currency" as const,
+          colorScheme: "amber" as const,
+          icon: <DollarSign className="h-5 w-5" />,
+        },
+        {
+          metric: {
+            label: "Alíquota Efetiva Reforma",
+            value: activeSimulation.result.reformaCarga,
+            formatted: formatPercentage(activeSimulation.result.reformaCarga),
+            variation: parseFloat(
+              (activeSimulation.result.reformaCarga - activeSimulation.result.atualCarga).toFixed(1)
+            ),
+            variationLabel: "vs. sistema atual",
+            trend:
+              activeSimulation.result.reformaCarga < activeSimulation.result.atualCarga ? "down" : "up",
+            isPositiveWhenUp: false,
+          } as KPIMetric,
+          format: "percentage" as const,
+          colorScheme: "blue" as const,
+          icon: <Percent className="h-5 w-5" />,
+        },
+        {
+          metric: {
+            label: "Economia Estimada",
+            value: Math.abs(activeSimulation.result.economia),
+            formatted: formatCurrency(Math.abs(activeSimulation.result.economia)),
+            variation: parseFloat(
+              ((Math.abs(activeSimulation.result.economia) / activeSimulation.result.atualTotal) * 100).toFixed(1)
+            ),
+            variationLabel: "do total tributável",
+            trend: activeSimulation.result.economia >= 0 ? "down" : "up",
+            isPositiveWhenUp: true,
+          } as KPIMetric,
+          format: "currency" as const,
+          colorScheme: "emerald" as const,
+          icon: <RefreshCw className="h-5 w-5" />,
+        },
+      ]
+    : [];
+
+  // Derive recent simulations from store
+  const recentSimulations: SimulationSummary[] = simulations.map((s) => ({
+    id: s.id,
+    createdAt: s.createdAt,
+    ncm: s.inputs.produtos[0] ?? "—",
+    description: s.inputs.nomeFantasia,
+    baseValue: s.result.faturamentoTotal,
+    totalTax: s.result.reformaTotal,
+    effectiveRate: s.result.reformaCarga,
+    state: s.inputs.estado,
+    hasCriticalInsight: s.result.reformaCarga > 25,
+  }));
   return (
     <div className="flex flex-col">
       <Header
@@ -126,6 +115,13 @@ export default function DashboardPage() {
 
       <DashboardGuard>
       <div className="flex flex-col gap-6 p-6">
+        {/* Simulation Selector */}
+        {simulations.length > 0 && (
+          <div className="border-b border-white/8 pb-4">
+            <SimulationSelector />
+          </div>
+        )}
+
         {/* Reform phase alert — marketing: urgency trigger */}
         <div className="flex items-start gap-3 rounded-xl border border-amber-500/20 bg-amber-500/8 px-4 py-3.5">
           <Clock className="mt-0.5 h-4 w-4 shrink-0 text-amber-600" aria-hidden="true" />
@@ -162,7 +158,7 @@ export default function DashboardPage() {
         {/* Charts + Timeline */}
         <div className="grid grid-cols-1 gap-6 xl:grid-cols-5">
           <div className="xl:col-span-3">
-            <TaxTrendChart />
+            <TaxTrendChart data={activeSimulation?.result.transicao} />
           </div>
           <div className="xl:col-span-2">
             <ReformTimeline />
@@ -213,7 +209,8 @@ export default function DashboardPage() {
                   {recentSimulations.map((sim) => (
                     <tr
                       key={sim.id}
-                      className="group hover:bg-white/4 transition-colors"
+                      onClick={() => setActive(sim.id)}
+                      className="group hover:bg-white/4 transition-colors cursor-pointer"
                     >
                       <td className="py-3.5 pr-4">
                         <div>

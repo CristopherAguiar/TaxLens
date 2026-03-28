@@ -2,6 +2,8 @@
 
 import React, { useState, useCallback } from "react";
 import { useRouter } from "next/navigation";
+import { useSimulationStore } from "@/lib/simulation-store";
+import type { SimulationResult, SimulationInputsSnapshot } from "@/lib/types";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -104,16 +106,6 @@ interface FormState {
   produtos: Produto[];
   faturamento: FaturamentoItem[];
   custos: Custos;
-}
-
-interface SimulationResult {
-  reformaCarga: number;
-  atualCarga: number;
-  economia: number;
-  faturamentoTotal: number;
-  reformaTotal: number;
-  atualTotal: number;
-  transicao: { ano: number; total: number; ibs: number; cbs: number }[];
 }
 
 // ─────────────────────────────────────────────
@@ -1226,6 +1218,7 @@ function canProceed(step: number, state: FormState): boolean {
 
 export default function SimuladorPage() {
   const router = useRouter();
+  const { addSimulation } = useSimulationStore();
   const [step, setStep] = useState(0);
   const [state, setState] = useState<FormState>(INITIAL_STATE);
   const [result, setResult] = useState<SimulationResult | null>(null);
@@ -1256,13 +1249,25 @@ export default function SimuladorPage() {
     setStep(0);
   }
 
+  function buildInputsSnapshot(): SimulationInputsSnapshot {
+    return {
+      personType: state.personType,
+      nomeFantasia: state.nomeFantasia || state.nome || state.razaoSocial,
+      cnpj: state.cnpj,
+      estado: state.estado,
+      cidade: state.cidade,
+      produtos: state.produtos.map((p) => p.nome),
+      faturamentoTotal: state.faturamento.reduce(
+        (total, item) => total + item.nacional + item.exportacao,
+        0
+      ),
+    };
+  }
+
   function handlePainel() {
     if (result) {
-      try {
-        localStorage.setItem("taxlens_result", JSON.stringify({ ...result, savedAt: new Date().toISOString() }));
-      } catch {
-        // ignore
-      }
+      const snapshot = buildInputsSnapshot();
+      addSimulation(result, snapshot);
     }
     router.push("/dashboard");
   }

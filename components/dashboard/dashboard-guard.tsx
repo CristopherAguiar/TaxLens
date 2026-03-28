@@ -3,21 +3,18 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { Calculator, BarChart3, TrendingDown, RefreshCw, ArrowRight } from "lucide-react";
+import { useSimulationStore } from "@/lib/simulation-store";
 import { Button } from "@/components/ui/button";
 
 export function DashboardGuard({ children }: { children: React.ReactNode }) {
-  const [status, setStatus] = useState<"loading" | "empty" | "ready">("loading");
+  const { simulations } = useSimulationStore();
+  const [mounted, setMounted] = useState(false);
 
   useEffect(() => {
-    try {
-      const result = localStorage.getItem("taxlens_result");
-      setStatus(result ? "ready" : "empty");
-    } catch {
-      setStatus("empty");
-    }
+    setMounted(true);
   }, []);
 
-  if (status === "loading") {
+  if (!mounted) {
     return (
       <div className="flex flex-1 items-center justify-center min-h-[60vh]">
         <div className="h-6 w-6 rounded-full border-2 border-blue-600 border-t-transparent animate-spin" />
@@ -25,7 +22,7 @@ export function DashboardGuard({ children }: { children: React.ReactNode }) {
     );
   }
 
-  if (status === "empty") {
+  if (simulations.length === 0) {
     return (
       <div className="flex flex-1 flex-col items-center justify-center min-h-[60vh] px-4 py-16">
         <div className="w-full max-w-md text-center">

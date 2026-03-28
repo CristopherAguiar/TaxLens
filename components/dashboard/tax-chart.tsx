@@ -11,8 +11,9 @@ import {
   ResponsiveContainer,
 } from "recharts";
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "@/components/ui/card";
+import type { TransicaoPoint } from "@/lib/types";
 
-const trendData = [
+const fallbackData = [
   { month: "Jan/26", cbs: 0, ibs: 0, total: 27400 },
   { month: "Fev/26", cbs: 0, ibs: 0, total: 28100 },
   { month: "Mar/26", cbs: 900, ibs: 100, total: 28900 },
@@ -20,6 +21,10 @@ const trendData = [
   { month: "Mai/26", cbs: 900, ibs: 100, total: 30200 },
   { month: "Jun/26", cbs: 900, ibs: 100, total: 31000 },
 ];
+
+interface TaxTrendChartProps {
+  data?: TransicaoPoint[];
+}
 
 const CustomTooltip = ({
   active,
@@ -58,19 +63,28 @@ const CustomTooltip = ({
   );
 };
 
-export function TaxTrendChart() {
+export function TaxTrendChart({ data }: TaxTrendChartProps) {
+  const chartData = data && data.length > 0
+    ? data.map((point) => ({
+        ano: point.ano,
+        cbs: point.cbs,
+        ibs: point.ibs,
+        total: point.total,
+      }))
+    : fallbackData;
+
   return (
     <Card>
       <CardHeader>
         <CardTitle>Evolução da Carga Tributária</CardTitle>
         <CardDescription>
-          Impacto projetado do CBS e IBS sobre suas operações (2026)
+          Impacto projetado do CBS e IBS sobre suas operações
         </CardDescription>
       </CardHeader>
       <CardContent>
-        <div role="img" aria-label="Gráfico de área mostrando evolução da carga tributária mensal de CBS, IBS e total">
+        <div role="img" aria-label="Gráfico de área mostrando evolução da carga tributária de CBS, IBS e total">
           <ResponsiveContainer width="100%" height={240}>
-            <AreaChart data={trendData} margin={{ top: 4, right: 4, left: -16, bottom: 0 }}>
+            <AreaChart data={chartData} margin={{ top: 4, right: 4, left: -16, bottom: 0 }}>
               <defs>
                 <linearGradient id="cbsGradient" x1="0" y1="0" x2="0" y2="1">
                   <stop offset="5%" stopColor="#b0b0b0" stopOpacity={0.35} />
@@ -87,10 +101,11 @@ export function TaxTrendChart() {
               </defs>
               <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.05)" />
               <XAxis
-                dataKey="month"
+                dataKey={data && data.length > 0 ? "ano" : "month"}
                 tick={{ fontSize: 11, fill: "#94a3b8" }}
                 axisLine={false}
                 tickLine={false}
+                tickFormatter={data && data.length > 0 ? (v) => String(v) : undefined}
               />
               <YAxis
                 tick={{ fontSize: 11, fill: "#94a3b8" }}

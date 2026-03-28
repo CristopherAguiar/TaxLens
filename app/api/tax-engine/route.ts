@@ -165,7 +165,7 @@ function calculateTaxes(req: TaxEngineApiRequest): TaxCalculationResult {
   return {
     id: crypto.randomUUID(),
     createdAt: new Date().toISOString(),
-    input: { ...req, year, isService: req.isService ?? false },
+    input: { ...req, year, isService: req.isService ?? false } as any,
     breakdown: {
       cbs,
       cbsRate: effectiveCbsRate,
