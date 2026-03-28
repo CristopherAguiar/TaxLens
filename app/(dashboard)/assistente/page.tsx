@@ -231,7 +231,7 @@ export default function AssistentePage() {
                   </p>
                 </div>
                 <Button
-                  variant="primary"
+                  variant="default"
                   size="icon"
                   className="h-11 w-11 shrink-0 rounded-xl"
                   onClick={() => sendMessage(input)}

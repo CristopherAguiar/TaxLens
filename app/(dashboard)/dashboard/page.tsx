@@ -116,12 +116,8 @@ export default function DashboardPage() {
         subtitle="Reforma Tributária · CBS/IBS · Fase de Testes 2026"
         actions={
           <Link href="/simulacao">
-            <Button
-              variant="primary"
-              size="md"
-              leftIcon={<Calculator className="h-4 w-4" />}
-            >
-              Nova Simulação
+            <Button variant="default" size="default" className="gap-2">
+              <Calculator className="h-4 w-4" /> Nova Simulação
             </Button>
           </Link>
         }
@@ -181,8 +177,8 @@ export default function DashboardPage() {
                   Histórico das últimas análises tributárias realizadas
                 </CardDescription>
               </div>
-              <Button variant="ghost" size="sm" rightIcon={<ArrowRight className="h-3.5 w-3.5" />}>
-                Ver todas
+              <Button variant="ghost" size="sm" className="gap-1.5">
+                Ver todas <ArrowRight className="h-3.5 w-3.5" />
               </Button>
             </div>
           </CardHeader>
@@ -246,12 +242,12 @@ export default function DashboardPage() {
                       </td>
                       <td className="py-3.5 pl-4">
                         {sim.hasCriticalInsight ? (
-                          <Badge variant="warning" dot>
+                          <Badge variant="outline">
                             <AlertTriangle className="h-3 w-3 mr-0.5" aria-hidden="true" />
                             Alerta
                           </Badge>
                         ) : (
-                          <Badge variant="success" dot>OK</Badge>
+                          <Badge variant="outline">OK</Badge>
                         )}
                       </td>
                       <td className="py-3.5 text-right text-xs text-slate-400">

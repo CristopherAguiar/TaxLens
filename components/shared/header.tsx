@@ -52,7 +52,7 @@ export function Header({ title, subtitle, actions }: HeaderProps) {
         </div>
 
         {/* Reform status badge */}
-        <Badge variant="warning" dot className="hidden sm:inline-flex">
+        <Badge variant="outline" className="hidden sm:inline-flex">
           Transição 2028
         </Badge>
       </div>

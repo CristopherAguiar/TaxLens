@@ -118,7 +118,7 @@ export function Sidebar() {
                 </span>
               </div>
               {item.isNew && (
-                <Badge variant="success" className="text-[10px] px-1.5 py-0">
+                <Badge variant="outline" className="text-[10px] px-1.5 py-0">
                   Novo
                 </Badge>
               )}

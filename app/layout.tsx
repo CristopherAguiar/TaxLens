@@ -1,36 +1,35 @@
 import type { Metadata, Viewport } from "next";
-import { Inter, JetBrains_Mono, Geist } from "next/font/google";
+import { Inter, JetBrains_Mono } from "next/font/google";
 import "./globals.css";
-import { cn } from "@/lib/utils";
-
-const geist = Geist({subsets:['latin'],variable:'--font-sans'});
+import { ThemeProvider } from "@/components/theme-provider";
+import { TooltipProvider } from "@/components/ui/tooltip";
 
 const inter = Inter({
-  variable: "--font-geist-sans",
+  variable: "--font-sans",
   subsets: ["latin"],
   display: "swap",
 });
 
 const jetbrainsMono = JetBrains_Mono({
-  variable: "--font-geist-mono",
+  variable: "--font-mono",
   subsets: ["latin"],
   display: "swap",
 });
 
 export const metadata: Metadata = {
   title: {
-    default: "TaxLens — A Reforma Tributária, Traduzida em Dados",
+    default: "TaxLens — Simulador da Reforma Tributária",
     template: "%s | TaxLens",
   },
   description:
-    "Plataforma SaaS de simulação e análise da Reforma Tributária Brasileira. CBS, IBS e Imposto Seletivo com insights de negócio acionáveis.",
-  keywords: ["reforma tributária", "CBS", "IBS", "imposto seletivo", "simulador fiscal", "TaxLens"],
+    "Simule o impacto da Reforma Tributária no seu e-commerce. CBS, IBS e período de transição 2026–2033.",
+  keywords: ["reforma tributária", "CBS", "IBS", "simulador fiscal", "e-commerce", "TaxLens"],
   authors: [{ name: "TaxLens" }],
   openGraph: {
     type: "website",
     locale: "pt_BR",
-    title: "TaxLens — A Reforma Tributária, Traduzida em Dados",
-    description: "Simule o impacto da Reforma Tributária no seu negócio com precisão e insights acionáveis.",
+    title: "TaxLens — Simulador da Reforma Tributária",
+    description: "Simule o impacto da Reforma Tributária no seu e-commerce com precisão.",
     siteName: "TaxLens",
   },
 };
@@ -38,7 +37,10 @@ export const metadata: Metadata = {
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
-  themeColor: "#1e3a8a",
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#2563eb" },
+    { media: "(prefers-color-scheme: dark)", color: "#0a0f1e" },
+  ],
 };
 
 export default function RootLayout({
@@ -47,10 +49,20 @@ export default function RootLayout({
   return (
     <html
       lang="pt-BR"
-      className={cn("h-full", inter.variable, jetbrainsMono.variable, "font-sans", geist.variable)}
+      className={`${inter.variable} ${jetbrainsMono.variable} h-full`}
+      suppressHydrationWarning
     >
-      <body className="min-h-full bg-slate-50 text-slate-900 antialiased">
-        {children}
+      <body className="min-h-full bg-background text-foreground antialiased">
+        <ThemeProvider
+          attribute="class"
+          defaultTheme="light"
+          enableSystem
+          disableTransitionOnChange
+        >
+          <TooltipProvider delay={300}>
+            {children}
+          </TooltipProvider>
+        </ThemeProvider>
       </body>
     </html>
   );

@@ -106,7 +106,7 @@ export function TaxBreakdownResult({ result }: TaxBreakdownProps) {
       <div className="rounded-xl border border-slate-200 bg-white p-6 shadow-card">
         <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
           <div>
-            <Badge variant="primary" className="mb-2">
+            <Badge variant="default" className="mb-2">
               Simulação #{result.id.slice(0, 8).toUpperCase()}
             </Badge>
             <h2 className="text-xl font-bold text-slate-900">{input.description}</h2>
@@ -121,29 +121,14 @@ export function TaxBreakdownResult({ result }: TaxBreakdownProps) {
 
           {/* Export buttons */}
           <div className="flex flex-wrap gap-2">
-            <Button
-              variant="secondary"
-              size="sm"
-              leftIcon={<FileText className="h-3.5 w-3.5" />}
-              onClick={() => handleExport("pdf")}
-            >
-              PDF
+            <Button variant="secondary" size="sm" className="gap-1.5" onClick={() => handleExport("pdf")}>
+              <FileText className="h-3.5 w-3.5" /> PDF
             </Button>
-            <Button
-              variant="secondary"
-              size="sm"
-              leftIcon={<Download className="h-3.5 w-3.5" />}
-              onClick={() => handleExport("xml")}
-            >
-              XML
+            <Button variant="secondary" size="sm" className="gap-1.5" onClick={() => handleExport("xml")}>
+              <Download className="h-3.5 w-3.5" /> XML
             </Button>
-            <Button
-              variant="secondary"
-              size="sm"
-              leftIcon={<Code className="h-3.5 w-3.5" />}
-              onClick={() => handleExport("json")}
-            >
-              JSON
+            <Button variant="secondary" size="sm" className="gap-1.5" onClick={() => handleExport("json")}>
+              <Code className="h-3.5 w-3.5" /> JSON
             </Button>
           </div>
         </div>

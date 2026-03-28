@@ -121,17 +121,15 @@ export default function LoginPage() {
           {/* Gov.br auth — primary CTA (marketing: trust + authority) */}
           <div className="mb-6">
             <Button
-              variant="gov-br"
+              variant="default"
               size="lg"
               className="w-full gap-3 h-12"
-              leftIcon={
-                <div className="flex h-5 w-5 items-center justify-center rounded-sm bg-white/20 text-[9px] font-black leading-none text-white">
-                  gov
-                </div>
-              }
-              rightIcon={<ArrowRight className="h-4 w-4" />}
             >
+              <div className="flex h-5 w-5 items-center justify-center rounded-sm bg-white/20 text-[9px] font-black leading-none text-white">
+                gov
+              </div>
               Autenticar com e-CNPJ (gov.br)
+              <ArrowRight className="h-4 w-4" />
             </Button>
             <p className="mt-2 text-center text-xs text-slate-500">
               Autenticação ICP-Brasil · Certificado A1 ou A3
@@ -152,17 +150,21 @@ export default function LoginPage() {
 
           {/* Email/password form */}
           <form className="flex flex-col gap-4" noValidate>
-            <Input
-              type="email"
-              label="E-mail corporativo"
-              placeholder="voce@empresa.com.br"
-              required
-              autoComplete="email"
-            />
             <div className="flex flex-col gap-1.5">
+              <label htmlFor="email" className="text-sm font-medium">E-mail corporativo</label>
               <Input
+                id="email"
+                type="email"
+                placeholder="voce@empresa.com.br"
+                required
+                autoComplete="email"
+              />
+            </div>
+            <div className="flex flex-col gap-1.5">
+              <label htmlFor="password" className="text-sm font-medium">Senha</label>
+              <Input
+                id="password"
                 type="password"
-                label="Senha"
                 placeholder="••••••••"
                 required
                 autoComplete="current-password"
@@ -177,7 +179,7 @@ export default function LoginPage() {
               </div>
             </div>
 
-            <Button type="submit" variant="primary" size="lg" className="w-full mt-2">
+            <Button type="submit" variant="default" size="lg" className="w-full mt-2">
               Entrar na plataforma
             </Button>
           </form>

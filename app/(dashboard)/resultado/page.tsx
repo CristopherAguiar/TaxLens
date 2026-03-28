@@ -50,12 +50,8 @@ export default function ResultadoPage() {
         subtitle={`${result.input.ncm} · ${result.input.description}`}
         actions={
           <Link href="/simulacao">
-            <Button
-              variant="primary"
-              size="md"
-              leftIcon={<Calculator className="h-4 w-4" />}
-            >
-              Nova Simulação
+            <Button variant="default" size="default" className="gap-2">
+              <Calculator className="h-4 w-4" /> Nova Simulação
             </Button>
           </Link>
         }
